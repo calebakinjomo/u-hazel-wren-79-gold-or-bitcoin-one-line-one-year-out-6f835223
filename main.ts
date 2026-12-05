@@ -44,7 +44,11 @@ function clauseScore(c: Clause): number {
 }
 
 function best(clauses: Clause[]): Clause {
-  return [...clauses].sort((a, b) => clauseScore(b) - clauseScore(a))[0];
+  // Explicit tie-break on listed order: equal scores keep the earlier
+  // clause, so the pick never depends on the engine's sort stability.
+  return clauses
+    .map((c, i) => ({ c, i }))
+    .sort((a, b) => clauseScore(b.c) - clauseScore(a.c) || a.i - b.i)[0].c;
 }
 
 // The case: after the April 2024 halving, Bitcoin's new supply grows at
